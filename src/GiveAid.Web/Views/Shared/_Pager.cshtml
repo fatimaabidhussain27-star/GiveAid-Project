@@ -1,0 +1,31 @@
+@model PagerViewModel
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    // Rebuild the current query string, replacing only the page number.
+    string Link(int p)
+    {
+        var dict = Context.Request.Query.Where(k => k.Key != "page").ToDictionary(k => k.Key, k => (string?)k.Value.ToString());
+        dict["page"] = p.ToString();
+        return QueryHelpers.AddQueryString(Context.Request.Path, dict);
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Pagination">
+        <ul class="pagination justify-content-center mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page - 1)">&laquo;</a></li>
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                if (i == 1 || i == Model.TotalPages || Math.Abs(i - Model.Page) <= 2)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")"><a class="page-link" href="@Link(i)">@i</a></li>
+                }
+                else if (Math.Abs(i - Model.Page) == 3)
+                {
+                    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                }
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" href="@Link(Model.Page + 1)">&raquo;</a></li>
+        </ul>
+    </nav>
+}

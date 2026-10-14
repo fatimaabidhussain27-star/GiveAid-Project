@@ -1,0 +1,23 @@
+@model List<GalleryImage>
+@{ ViewData["Title"] = "Gallery"; ViewData["Crumb"] = "Gallery"; ViewData["Heading"] = "Photo gallery"; ViewData["Sub"] = "Moments from the programmes made possible by our donors."; }
+<partial name="_PageHeader" />
+<section class="section"><div class="container">
+    <div class="row g-3">
+        @foreach (var g in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3 reveal">
+                <button type="button" class="gallery-item" data-lightbox data-src="@g.ImagePath" data-title="@g.Title">
+                    <img src="@g.ImagePath" alt="@g.Title" loading="lazy" /><span class="cap">@g.Title</span>
+                </button>
+            </div>
+        }
+    </div>
+    @if (!Model.Any()) { <p class="text-center text-muted">Photos will be added soon.</p> }
+</div></section>
+<div class="modal fade" id="lightbox" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 bg-transparent">
+        <button type="button" class="btn-close btn-close-white ms-auto mb-2" data-bs-dismiss="modal" aria-label="Close"></button>
+        <img id="lightboxImg" class="img-fluid rounded-4" alt="" />
+        <p id="lightboxCap" class="text-white text-center mt-2 fw-semibold"></p>
+    </div></div>
+</div>

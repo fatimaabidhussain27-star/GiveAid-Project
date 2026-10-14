@@ -1,0 +1,16 @@
+@model Donation
+@{ ViewData["Title"] = "Donation details"; }
+<div class="panel" style="max-width:720px"><div class="panel-head"><strong>@Model.TransactionRef</strong><div class="d-flex gap-2"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil-square me-1"></i>Edit</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="Delete this donation permanently?"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash me-1"></i>Delete</button></form>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Back</a></div></div>
+<div class="panel-body"><dl class="row mb-0">
+    <dt class="col-sm-4">Amount</dt><dd class="col-sm-8 fw-bold text-brand">Rs. @Model.Amount.ToString("N2")</dd>
+    <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><span class="badge @(Model.Status == "Success" ? "text-bg-success" : Model.Status == "Pending" ? "text-bg-warning" : Model.Status == "Refunded" ? "text-bg-info" : "text-bg-danger")">@Model.Status</span></dd>
+    <dt class="col-sm-4">Date</dt><dd class="col-sm-8">@Model.DonatedOn.ToString("dd MMM yyyy, hh:mm tt")</dd>
+    <dt class="col-sm-4">Member</dt><dd class="col-sm-8"><a asp-controller="Members" asp-action="Details" asp-route-id="@Model.UserId">@Model.User?.FullName</a> (@Model.User?.Email)</dd>
+    <dt class="col-sm-4">Cause</dt><dd class="col-sm-8">@Model.Cause?.Name</dd>
+    <dt class="col-sm-4">Payment</dt><dd class="col-sm-8">@Model.CardType - @Model.CardBrand ending @Model.CardLast4</dd>
+    <dt class="col-sm-4">Name on card</dt><dd class="col-sm-8">@Model.CardHolderName</dd>
+    <dt class="col-sm-4">Anonymous</dt><dd class="col-sm-8">@(Model.IsAnonymous ? "Yes" : "No")</dd>
+    <dt class="col-sm-4">Message</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Message) ? "-" : Model.Message)</dd>
+</dl></div></div>

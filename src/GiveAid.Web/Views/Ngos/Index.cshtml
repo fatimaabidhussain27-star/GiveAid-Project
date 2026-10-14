@@ -1,0 +1,22 @@
+@model List<Ngo>
+@{ ViewData["Title"] = "Associated NGOs"; ViewData["Crumb"] = "Associated NGOs"; ViewData["Heading"] = "Associated NGOs"; ViewData["Sub"] = "The organisations working with Give-AID on the ground."; }
+<partial name="_PageHeader" />
+<section class="section"><div class="container"><div class="row g-4">
+    @foreach (var n in Model)
+    {
+        <div class="col-md-6 reveal"><div class="card-soft p-4 h-100"><div class="d-flex gap-3">
+            <img src="@(string.IsNullOrEmpty(n.LogoPath) ? "/images/placeholder.svg" : n.LogoPath)" alt="@n.Name" style="width:84px;height:84px;object-fit:contain;border-radius:16px;background:var(--brand-soft)" />
+            <div>
+                <h5 class="fw-bold mb-1">@n.Name</h5>
+                @if (!string.IsNullOrEmpty(n.FocusArea)) { <span class="badge badge-cat mb-2">@n.FocusArea</span> }
+                <p class="text-muted mb-2">@n.Description</p>
+                <div class="small text-muted">
+                    @if (!string.IsNullOrEmpty(n.City)) { <div><i class="bi bi-geo-alt text-brand me-1"></i>@n.Address, @n.City</div> }
+                    @if (!string.IsNullOrEmpty(n.Phone)) { <div><i class="bi bi-telephone text-brand me-1"></i>@n.Phone</div> }
+                    @if (!string.IsNullOrEmpty(n.Email)) { <div><i class="bi bi-envelope text-brand me-1"></i>@n.Email</div> }
+                    <div><i class="bi bi-calendar-event text-brand me-1"></i>@n.Programmes.Count programme(s)</div>
+                </div>
+            </div></div></div></div>
+    }
+    @if (!Model.Any()) { <p class="text-center text-muted">No NGOs listed yet.</p> }
+</div></div></section>

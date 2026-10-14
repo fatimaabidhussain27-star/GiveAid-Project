@@ -1,0 +1,14 @@
+@model List<AboutPage>
+@{ ViewData["Title"] = "About pages"; }
+<div class="panel"><div class="panel-head"><strong>About us sub pages</strong><a class="btn btn-brand btn-sm" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add page</a></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>#</th><th>Title</th><th>Public link</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+@foreach (var a in Model)
+{
+    <tr><td>@a.SortOrder</td><td><i class="bi @a.IconClass text-brand me-2"></i><strong>@a.Title</strong><div class="small text-muted">@a.Summary</div></td>
+        <td><a href="/About/Page/@a.Slug" target="_blank">/About/Page/@a.Slug</a></td>
+        <td><span class="badge @(a.IsActive ? "text-bg-success" : "text-bg-secondary")">@(a.IsActive ? "Published" : "Hidden")</span></td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@a.Id"><i class="bi bi-pencil"></i></a>
+        <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" data-confirm="Delete this page?"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>
+}
+</tbody></table></div></div>

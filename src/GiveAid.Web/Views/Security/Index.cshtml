@@ -1,0 +1,60 @@
+@model SecurityIndexViewModel
+@{ ViewData["Title"] = "Security & 2FA"; ViewData["Crumb"] = "Security"; ViewData["Heading"] = "Account security"; ViewData["Sub"] = "Protect your account with two-factor authentication."; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9">
+        @if (Model.TwoFactorRequired && !Model.TwoFactorEnabled)
+        {
+            <div class="alert alert-danger"><i class="bi bi-exclamation-octagon-fill me-2"></i><strong>Action required:</strong> administrators must turn on two-factor authentication before using the Admin Panel.</div>
+        }
+        <div class="card-soft p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="brand-mark" style="width:56px;height:56px;font-size:1.5rem"><i class="bi @(Model.TwoFactorEnabled ? "bi-shield-fill-check" : "bi-shield-exclamation")"></i></span>
+                    <div><h5 class="fw-bold mb-1">Two-factor authentication (authenticator app)</h5>
+                        <span class="badge @(Model.TwoFactorEnabled ? "text-bg-success" : "text-bg-warning")">@(Model.TwoFactorEnabled ? "Enabled" : "Not enabled")</span></div>
+                </div>
+                <div class="d-flex gap-2">
+                    @if (!Model.TwoFactorEnabled)
+                    {
+                        <a class="btn btn-brand" asp-action="EnableAuthenticator"><i class="bi bi-shield-plus me-1"></i>Enable 2FA</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-brand" asp-action="EnableAuthenticator">Set up on a new phone</a>
+                        @if (!Model.TwoFactorRequired)
+                        {
+                            <form asp-action="Disable2fa" method="post" data-confirm="Turn off two-factor authentication? Your account will be less protected."><button class="btn btn-outline-danger" type="submit">Turn off</button></form>
+                        }
+                    }
+                </div>
+            </div>
+            <p class="text-muted mt-3 mb-0">After entering your password you also type a 6-digit code from an app such as Google Authenticator, Microsoft Authenticator or Authy. A stolen password alone is then useless.</p>
+        </div>
+
+        @if (Model.TwoFactorEnabled)
+        {
+            <div class="card-soft p-4 mb-4">
+                <h5 class="fw-bold">Recovery codes</h5>
+                <p class="text-muted">You have <strong>@Model.RecoveryCodesLeft</strong> unused recovery code(s). Use one if you lose your phone. Generating new codes replaces the old ones.</p>
+                <form asp-action="ResetRecoveryCodes" method="post" data-confirm="Generate new recovery codes? The old ones will stop working."><button class="btn btn-outline-brand" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Generate new recovery codes</button></form>
+            </div>
+        }
+
+        <div class="card-soft p-4 mb-4">
+            <h5 class="fw-bold">Password &amp; sessions</h5>
+            <p class="text-muted">Signed in as <strong>@Model.Email</strong>. Sessions expire after 2 hours of inactivity.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-brand" asp-controller="Member" asp-action="ChangePassword"><i class="bi bi-key me-1"></i>Change password</a>
+                <form asp-action="SignOutOtherDevices" method="post" data-confirm="Sign out of all other devices?"><button class="btn btn-outline-brand" type="submit"><i class="bi bi-laptop me-1"></i>Sign out other devices</button></form>
+            </div>
+        </div>
+
+        <div class="summary-box small">
+            <strong><i class="bi bi-info-circle me-1"></i>How this site protects you:</strong>
+            strong password rules (10+ characters, blocks common passwords), account lock-out after 5 wrong attempts, confirmed e-mail,
+            rate limiting, CSRF protection, secure cookies and a full security log.
+        </div>
+    </div>
+</div></div></section>

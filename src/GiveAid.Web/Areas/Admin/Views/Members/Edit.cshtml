@@ -1,0 +1,30 @@
+@model MemberEditViewModel
+@{ ViewData["Title"] = "Edit member"; }
+<div class="panel" style="max-width:860px">
+    <div class="panel-head"><strong>Edit member: @Model.FullName</strong><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+    <div class="panel-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate autocomplete="off">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <h6 class="text-brand fw-bold text-uppercase small">Personal details</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                <div class="col-md-4"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+                <div class="col-md-4"><label asp-for="DateOfBirth" class="form-label"></label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+                <div class="col-md-4"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /></div>
+            </div>
+            <h6 class="text-brand fw-bold text-uppercase small">Professional details</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6"><label asp-for="Profession" class="form-label"></label><input asp-for="Profession" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="Organization" class="form-label"></label><input asp-for="Organization" class="form-control" /></div>
+            </div>
+            <h6 class="text-brand fw-bold text-uppercase small">Account</h6>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="NewPassword" class="form-label"></label><input asp-for="NewPassword" class="form-control" autocomplete="new-password" /><div class="form-text">Leave empty to keep the current password. Min 10 characters with upper and lower case, a digit and a symbol.</div><span asp-validation-for="NewPassword" class="text-danger"></span></div>
+                <div class="col-md-6 d-flex align-items-center"><div class="form-check form-switch"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div></div>
+            </div>
+            <div class="mt-4 d-flex gap-2"><button class="btn btn-brand" type="submit"><i class="bi bi-save me-1"></i>Save changes</button><a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancel</a></div>
+        </form>
+    </div>
+</div>

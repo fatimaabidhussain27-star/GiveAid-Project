@@ -1,0 +1,27 @@
+@model PagedResult<Donation>
+@{ ViewData["Title"] = "Donation transactions"; }
+<div class="panel"><div class="panel-head">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-end">
+        <input name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="Reference, member, email" style="width:210px" />
+        <select name="causeId" class="form-select form-select-sm" style="width:160px" asp-items="(SelectList)ViewBag.Causes"><option value="">All causes</option></select>
+        <input type="date" name="from" value="@ViewBag.From" class="form-control form-control-sm" style="width:150px" title="From" />
+        <input type="date" name="to" value="@ViewBag.To" class="form-control form-control-sm" style="width:150px" title="To" />
+        <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Reset</a>
+    </form>
+    <div class="d-flex align-items-center gap-3"><span><strong>Rs. @(((decimal)ViewBag.Total).ToString("N0"))</strong> <span class="text-muted small">in @Model.TotalCount donations</span></span>
+        <a class="btn btn-sm btn-outline-brand" asp-action="Export" asp-route-q="@ViewBag.Q" asp-route-causeId="@Context.Request.Query["causeId"]" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV</a></div></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>Reference</th><th>Member</th><th>Cause</th><th>Amount</th><th>Card</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var d in Model.Items)
+{
+    <tr><td><code>@d.TransactionRef</code></td><td>@d.User?.FullName<div class="small text-muted">@d.User?.Email</div></td><td>@d.Cause?.Name</td><td class="fw-semibold">Rs. @d.Amount.ToString("N0")</td>
+        <td class="small">@d.CardType<div class="text-muted">@d.CardBrand ****@d.CardLast4</div></td><td class="small text-nowrap">@d.DonatedOn.ToString("dd MMM yyyy HH:mm")</td>
+        <td><span class="badge @(d.Status == "Success" ? "text-bg-success" : d.Status == "Pending" ? "text-bg-warning" : d.Status == "Refunded" ? "text-bg-info" : "text-bg-danger")">@d.Status</span></td><td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-brand" asp-action="Details" asp-route-id="@d.Id" title="View"><i class="bi bi-eye"></i></a>
+            <a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@d.Id" title="Edit"><i class="bi bi-pencil-square"></i></a>
+            <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" data-confirm="Delete donation @d.TransactionRef (Rs. @d.Amount.ToString("N0"))? This cannot be undone."><button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button></form></td></tr>
+}
+@if (!Model.Items.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">No donations match the filter.</td></tr> }
+</tbody></table></div>
+<div class="panel-body"><partial name="_Pager" model="new PagerViewModel { Page = Model.Page, TotalPages = Model.TotalPages }" /></div></div>

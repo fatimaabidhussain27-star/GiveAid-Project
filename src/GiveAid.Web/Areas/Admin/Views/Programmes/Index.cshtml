@@ -1,0 +1,16 @@
+@model List<Programme>
+@{ ViewData["Title"] = "Programmes"; }
+<div class="panel"><div class="panel-head"><strong>@Model.Count programmes</strong><a class="btn btn-brand btn-sm" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add programme</a></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>Image</th><th>Programme</th><th>Category</th><th>Dates</th><th>NGO</th><th>Interested</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+@foreach (var p in Model)
+{
+    <tr><td><img class="thumb" src="@(string.IsNullOrEmpty(p.ImagePath) ? "/images/placeholder.svg" : p.ImagePath)" alt="" /></td>
+        <td><strong>@p.Title</strong><div class="small text-muted">@p.Location</div></td><td><span class="badge badge-soft">@p.Category</span></td>
+        <td class="small text-nowrap">@p.StartDate.ToString("dd MMM yyyy")@(p.EndDate != null ? " - " + p.EndDate.Value.ToString("dd MMM yyyy") : "")</td>
+        <td class="small">@p.Ngo?.Name</td><td>@p.Interests.Count</td>
+        <td><span class="badge @(p.IsActive ? "text-bg-success" : "text-bg-secondary")">@(p.IsActive ? "Active" : "Hidden")</span></td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@p.Id"><i class="bi bi-pencil"></i></a>
+        <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm="Delete this programme?"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>
+}
+</tbody></table></div></div>

@@ -1,0 +1,14 @@
+@model List<Partner>
+@{ ViewData["Title"] = "Partners"; }
+<div class="panel"><div class="panel-head"><strong>@Model.Count partners</strong><a class="btn btn-brand btn-sm" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add partner</a></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>Logo</th><th>Name</th><th>Website</th><th>Order</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+@foreach (var p in Model)
+{
+    <tr><td><img class="thumb" style="object-fit:contain" src="@(string.IsNullOrEmpty(p.LogoPath) ? "/images/placeholder.svg" : p.LogoPath)" alt="" /></td>
+        <td><strong>@p.Name</strong><div class="small text-muted">@p.Description</div></td><td class="small">@p.WebsiteUrl</td><td>@p.SortOrder</td>
+        <td><span class="badge @(p.IsActive ? "text-bg-success" : "text-bg-secondary")">@(p.IsActive ? "Active" : "Hidden")</span></td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@p.Id"><i class="bi bi-pencil"></i></a>
+        <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" data-confirm="Delete this partner?"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>
+}
+</tbody></table></div></div>

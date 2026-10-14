@@ -1,0 +1,23 @@
+@model List<ContactQuery>
+@{ ViewData["Title"] = "My queries"; ViewData["Crumb"] = "My queries"; ViewData["Heading"] = "My queries"; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="fw-bold mb-0">Queries &amp; replies</h4><a class="btn btn-brand" asp-action="RaiseQuery"><i class="bi bi-plus-lg me-1"></i>Raise a query</a></div>
+        @foreach (var q in Model)
+        {
+            <div class="card-soft p-4 mb-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2"><h6 class="fw-bold mb-0">@q.Subject</h6>
+                    <span class="badge @(q.Status == "Replied" ? "text-bg-success" : "text-bg-warning")">@q.Status</span></div>
+                <small class="text-muted">@q.CreatedOn.ToString("dd MMM yyyy, hh:mm tt")</small>
+                <p class="mt-2 mb-2">@q.Message</p>
+                @if (!string.IsNullOrEmpty(q.Reply))
+                {
+                    <div class="summary-box"><strong class="text-brand"><i class="bi bi-reply-fill me-1"></i>Reply from Give-AID</strong> <small class="text-muted">(@q.RepliedOn?.ToString("dd MMM yyyy"))</small><p class="mb-0 mt-1">@q.Reply</p></div>
+                }
+            </div>
+        }
+        @if (!Model.Any()) { <div class="card-soft p-5 text-center text-muted">You have not raised any queries.</div> }
+    </div>
+</div></div></section>

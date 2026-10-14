@@ -1,0 +1,33 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Login"; bool showResend = ViewBag.ShowResend == true; }
+<section class="section" style="background:var(--brand-soft)">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="form-card">
+                    <div class="text-center mb-4">
+                        <span class="brand-mark mx-auto mb-3" style="width:60px;height:60px;font-size:1.7rem"><i class="bi bi-shield-lock-fill"></i></span>
+                        <h3 class="fw-bold mb-1">Welcome back</h3>
+                        <p class="text-muted mb-0">Log in securely to continue helping.</p>
+                    </div>
+                    <form asp-action="Login" method="post" novalidate>
+                        <input type="hidden" asp-for="ReturnUrl" />
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        @if (showResend)
+                        {
+                            <div class="alert alert-info small">Did not get the e-mail? <a asp-action="RegisterConfirmation" asp-route-email="@Model.Email">Send a new confirmation link</a>.</div>
+                        }
+                        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" autocomplete="username" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="current-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="form-check"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label"></label></div>
+                            <a asp-action="ForgotPassword" class="small">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="btn btn-brand w-100 btn-lg">Log in</button>
+                    </form>
+                    <p class="text-center text-muted mt-4 mb-0">New to Give-AID? <a asp-action="Register">Register now</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

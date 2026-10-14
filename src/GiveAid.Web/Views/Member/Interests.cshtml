@@ -1,0 +1,20 @@
+@model List<ProgrammeInterest>
+@{ ViewData["Title"] = "My interests"; ViewData["Crumb"] = "My interests"; ViewData["Heading"] = "Programmes I am interested in"; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9"><div class="card-soft p-4">
+        @if (Model.Any())
+        {
+            <div class="table-responsive"><table class="table table-modern mb-0">
+                <thead><tr><th>Programme</th><th>Category</th><th>Starts</th><th>Shown on</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model)
+                {
+                    <tr><td><a asp-controller="Programmes" asp-action="Details" asp-route-id="@i.ProgrammeId">@i.Programme?.Title</a></td><td>@i.Programme?.Category</td><td>@i.Programme?.StartDate.ToString("dd MMM yyyy")</td><td>@i.CreatedOn.ToString("dd MMM yyyy")</td></tr>
+                }
+                </tbody></table></div>
+        }
+        else { <div class="text-center py-5 text-muted">You have not shown interest in any programme yet. <a asp-controller="Programmes" asp-action="Index">Browse programmes</a>.</div> }
+    </div></div>
+</div></div></section>

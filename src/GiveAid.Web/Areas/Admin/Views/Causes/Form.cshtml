@@ -1,0 +1,21 @@
+@model DonationCause
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add cause" : "Edit cause";
+}
+<div class="panel" style="max-width:860px">
+    <div class="panel-head"><strong>@ViewData["Title"]</strong><a class="btn btn-sm btn-outline-secondary" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back</a></div>
+    <div class="panel-body">
+        <form method="post" action="@Url.Action(isNew ? "Create" : "Edit", new { id = isNew ? (int?)null : Model.Id })" asp-antiforgery="true" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-8"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+                <div class="col-md-4"><label asp-for="SortOrder" class="form-label"></label><input asp-for="SortOrder" type="number" class="form-control" /><span asp-validation-for="SortOrder" class="text-danger"></span></div>
+                <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+                <div class="col-md-8"><label asp-for="IconClass" class="form-label"></label><input asp-for="IconClass" class="form-control" placeholder="bi-heart" /><span asp-validation-for="IconClass" class="text-danger"></span></div>
+                <div class="col-md-4"><div class="form-check form-switch"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div></div>
+            </div>
+            <div class="mt-4 d-flex gap-2"><button class="btn btn-brand" type="submit"><i class="bi bi-save me-1"></i>Save</button><a class="btn btn-outline-secondary" asp-action="Index">Cancel</a></div>
+        </form>
+    </div>
+</div>

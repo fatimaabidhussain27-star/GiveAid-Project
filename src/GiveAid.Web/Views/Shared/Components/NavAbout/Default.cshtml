@@ -1,0 +1,5 @@
+@model List<AboutPage>
+@foreach (var p in Model)
+{
+    <li><a class="mega-item" asp-area="" asp-controller="About" asp-action="Page" asp-route-slug="@p.Slug"><i class="bi @p.IconClass"></i><span><b>@p.Title</b><small>@p.Summary</small></span></a></li>
+}

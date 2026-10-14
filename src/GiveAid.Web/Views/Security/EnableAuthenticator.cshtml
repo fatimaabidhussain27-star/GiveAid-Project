@@ -1,0 +1,35 @@
+@model EnableAuthenticatorViewModel
+@{ ViewData["Title"] = "Enable 2FA"; ViewData["Crumb"] = "Security"; ViewData["Heading"] = "Set up your authenticator app"; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9"><div class="form-card">
+        <ol class="mb-4 text-muted">
+            <li class="mb-2">Install an authenticator app (Google Authenticator, Microsoft Authenticator or Authy) on your phone.</li>
+            <li class="mb-2">Scan this QR code with the app, or type the key manually: <code class="fs-6">@Model.SharedKey</code></li>
+            <li>Enter the 6-digit code the app shows to finish.</li>
+        </ol>
+        <div class="d-flex flex-wrap gap-4 align-items-start">
+            <div id="qrcode" class="p-3 bg-white border rounded-4" data-uri="@Model.AuthenticatorUri" style="min-width:196px;min-height:196px"></div>
+            <form asp-action="EnableAuthenticator" method="post" class="flex-grow-1" style="min-width:260px" novalidate autocomplete="off">
+                <input type="hidden" asp-for="SharedKey" /><input type="hidden" asp-for="AuthenticatorUri" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control form-control-lg" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123 456" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+                <button class="btn btn-brand btn-lg mt-3" type="submit"><i class="bi bi-shield-check me-1"></i>Verify &amp; turn on</button>
+                <a class="btn btn-outline-secondary btn-lg mt-3 ms-1" asp-action="Index">Cancel</a>
+            </form>
+        </div>
+    </div></div>
+</div></div></section>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        (function () {
+            var el = document.getElementById('qrcode');
+            if (el && window.QRCode) { new QRCode(el, { text: el.getAttribute('data-uri'), width: 180, height: 180 }); }
+            else if (el) { el.textContent = 'QR code could not load - type the key manually.'; }
+        })();
+    </script>
+}

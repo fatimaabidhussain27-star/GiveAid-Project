@@ -1,0 +1,137 @@
+@model DonateViewModel
+@inject ISiteSettingsService Settings
+@{
+    ViewData["Title"] = "Donate";
+    var note = await Settings.GetAsync("DonationNote");
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li><li class="breadcrumb-item active">Donate</li></ol></nav>
+        <h1 class="mt-2">Make a donation</h1>
+        <p>@note</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        @if (!signedIn)
+        {
+            <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3 shadow-sm">
+                <i class="bi bi-person-lock fs-3"></i>
+                <div class="flex-grow-1"><strong>Please log in to complete your donation.</strong> New here? Registering takes less than a minute.</div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-brand btn-sm" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Login</a>
+                    <a class="btn btn-accent btn-sm" asp-controller="Account" asp-action="Register">Register</a>
+                </div>
+            </div>
+        }
+        <form asp-controller="Donate" asp-action="Index" method="post" autocomplete="off" novalidate>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="form-card mb-4">
+                        <h4 class="fw-bold mb-3"><i class="bi bi-1-circle-fill text-brand me-2"></i>Choose your donation</h4>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="AmountOptionId" class="form-label">By amount</label>
+                                <select asp-for="AmountOptionId" class="form-select">
+                                    <option value="">-- any amount --</option>
+                                    @foreach (var a in Model.AmountOptions)
+                                    {
+                                        <option value="@a.Id" data-min="@a.MinAmount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" data-max="@(a.MaxAmount?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" selected="@(Model.AmountOptionId == a.Id)">@a.Label</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="AmountOptionId" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CauseId" class="form-label">By cause</label>
+                                <select asp-for="CauseId" class="form-select">
+                                    <option value="">--any donation cause--</option>
+                                    @foreach (var c in Model.Causes)
+                                    {
+                                        <option value="@c.Id" selected="@(Model.CauseId == c.Id)">@c.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CauseId" class="text-danger"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Amount" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">Rs.</span>
+                                    <input asp-for="Amount" type="number" step="0.01" min="1" class="form-control" placeholder="e.g. 1000" />
+                                </div>
+                                <div id="amountHint" class="form-text">Pick a range above or type any amount from Rs. 1.</div>
+                                <span asp-validation-for="Amount" class="text-danger"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Message" class="form-label"></label>
+                                <textarea asp-for="Message" rows="2" class="form-control" placeholder="A few kind words..."></textarea>
+                                <span asp-validation-for="Message" class="text-danger"></span>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check"><input asp-for="IsAnonymous" class="form-check-input" /><label asp-for="IsAnonymous" class="form-check-label"></label></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card">
+                        <h4 class="fw-bold mb-3"><i class="bi bi-2-circle-fill text-brand me-2"></i>Payment details</h4>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label d-block">Card type</label>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="CardType" id="ctCredit" value="Credit Card" checked="@(Model.CardType == "Credit Card")" />
+                                    <label class="btn btn-outline-brand" for="ctCredit"><i class="bi bi-credit-card me-1"></i>Credit Card</label>
+                                    <input type="radio" class="btn-check" name="CardType" id="ctDebit" value="Debit Card" checked="@(Model.CardType == "Debit Card")" />
+                                    <label class="btn btn-outline-brand" for="ctDebit"><i class="bi bi-credit-card-2-front me-1"></i>Debit Card</label>
+                                </div>
+                                <span asp-validation-for="CardType" class="text-danger d-block"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="CardHolderName" class="form-label"></label>
+                                <input asp-for="CardHolderName" class="form-control" autocomplete="off" />
+                                <span asp-validation-for="CardHolderName" class="text-danger"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="CardNumber" class="form-label"></label>
+                                <input asp-for="CardNumber" class="form-control" inputmode="numeric" maxlength="23" placeholder="1234 5678 9012 3456" autocomplete="off" />
+                                <div id="cardHint" class="small"></div>
+                                <span asp-validation-for="CardNumber" class="text-danger"></span>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="Expiry" class="form-label"></label>
+                                <input asp-for="Expiry" class="form-control" placeholder="MM/YY" maxlength="5" autocomplete="off" />
+                                <span asp-validation-for="Expiry" class="text-danger"></span>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="Cvv" class="form-label"></label>
+                                <input asp-for="Cvv" type="password" class="form-control" inputmode="numeric" maxlength="4" placeholder="***" autocomplete="off" />
+                                <span asp-validation-for="Cvv" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mt-3 mb-0 small"><i class="bi bi-shield-lock-fill me-1"></i>Demo payment gateway: card details are validated but <strong>never stored</strong>. Only the card type and last four digits are kept on your receipt. Test card: <code>4242 4242 4242 4242</code>, any future date, any 3-digit CVV.</div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="position-sticky" style="top:100px">
+                        <div class="cause-preview"><img id="causePreview" src="/images/causes/default.svg" alt="Selected cause" onerror="this.onerror=null;this.src='/images/causes/default.svg'" /></div>
+                        <div class="credit-card mb-4">
+                            <div class="d-flex justify-content-between align-items-center"><span class="chip"></span><strong id="cardPreviewBrand">CARD</strong></div>
+                            <div class="num" id="cardPreviewNumber">#### #### #### ####</div>
+                            <div class="d-flex justify-content-between"><div><small>Card holder</small><span id="cardPreviewName">YOUR NAME</span></div><div class="text-end"><small>Expires</small><span id="cardPreviewExpiry">MM/YY</span></div></div>
+                        </div>
+                        <div class="summary-box mb-3">
+                            <h6 class="fw-bold mb-3">Donation summary</h6>
+                            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Cause</span><strong id="sumCause">-</strong></div>
+                            <div class="d-flex justify-content-between"><span class="text-muted">Amount</span><strong id="sumAmount">-</strong></div>
+                        </div>
+                        <button type="submit" class="btn btn-accent btn-lg w-100" @(signedIn ? "" : "disabled")><i class="bi bi-lock-fill me-2"></i>Donate securely</button>
+                        @if (!signedIn) { <p class="small text-muted text-center mt-2 mb-0">Login required to donate.</p> }
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>

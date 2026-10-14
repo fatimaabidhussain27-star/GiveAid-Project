@@ -1,0 +1,12 @@
+@{ ViewData["Title"] = "Confirm your e-mail"; var devLink = ViewBag.DevLink as string; var email = ViewBag.Email as string; }
+<section class="section text-center"><div class="container" style="max-width:640px">
+    <i class="bi bi-envelope-paper-heart display-1 text-brand"></i>
+    <h2 class="fw-bold mt-3">Please confirm your e-mail</h2>
+    <p class="text-muted">We have sent a confirmation link to <strong>@email</strong>. Click it to activate your account, then log in.</p>
+    @if (!string.IsNullOrEmpty(devLink))
+    {
+        <div class="alert alert-warning text-start small"><strong>Development mode:</strong> no mail server is configured, so the e-mail was saved in <code>App_Data/outbox</code>. Use this link directly:<br /><a href="@devLink">@devLink</a></div>
+    }
+    <form asp-action="ResendConfirmation" method="post" class="d-inline"><input type="hidden" name="email" value="@email" /><button class="btn btn-outline-brand" type="submit">Resend link</button></form>
+    <a class="btn btn-brand ms-2" asp-action="Login">Go to login</a>
+</div></section>

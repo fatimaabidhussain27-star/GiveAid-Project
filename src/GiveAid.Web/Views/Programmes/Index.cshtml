@@ -1,0 +1,35 @@
+@model List<Programme>
+@{
+    ViewData["Title"] = "Programmes"; ViewData["Crumb"] = "Programmes"; ViewData["Heading"] = "Programmes & events"; ViewData["Sub"] = "Education, health care and privileged children programmes run by our NGOs.";
+    var cat = ViewBag.Category as string;
+    string Img(string? p) => string.IsNullOrEmpty(p) ? "/images/placeholder.svg" : p;
+}
+<partial name="_PageHeader" />
+<section class="section"><div class="container">
+    <div class="d-flex flex-wrap gap-2 justify-content-center mb-5">
+        <a class="btn @(string.IsNullOrEmpty(cat) ? "btn-brand" : "btn-outline-brand")" asp-action="Index">All</a>
+        @foreach (var c in ProgrammeCategories.All)
+        {
+            <a class="btn @(cat == c ? "btn-brand" : "btn-outline-brand")" asp-action="Index" asp-route-category="@c">@c</a>
+        }
+    </div>
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            <div class="col-md-6 col-lg-4 reveal">
+                <div class="card-soft h-100">
+                    <div class="position-relative"><img class="img-cover" src="@Img(p.ImagePath)" alt="@p.Title" loading="lazy" />
+                        <div class="date-chip"><b>@p.StartDate.ToString("dd")</b><small>@p.StartDate.ToString("MMM yyyy")</small></div></div>
+                    <div class="p-4">
+                        <span class="badge badge-cat mb-2">@p.Category</span>
+                        <h5 class="fw-bold">@p.Title</h5>
+                        <p class="text-muted">@p.Summary</p>
+                        <div class="small text-muted mb-3"><i class="bi bi-geo-alt-fill text-brand"></i> @p.Location @if (p.Ngo != null) { <span> &middot; @p.Ngo.Name</span> }</div>
+                        <a class="btn btn-brand btn-sm" asp-action="Details" asp-route-id="@p.Id">View &amp; show interest</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (!Model.Any()) { <p class="text-center text-muted">No programmes found in this category.</p> }
+</div></section>

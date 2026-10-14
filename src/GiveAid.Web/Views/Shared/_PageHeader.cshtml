@@ -1,0 +1,13 @@
+@* Model: (string Title, string Subtitle) passed via ViewData *@
+<section class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active">@ViewData["Crumb"]</li>
+            </ol>
+        </nav>
+        <h1 class="mt-2">@ViewData["Heading"]</h1>
+        @if (ViewData["Sub"] != null) { <p class="mb-0">@ViewData["Sub"]</p> }
+    </div>
+</section>

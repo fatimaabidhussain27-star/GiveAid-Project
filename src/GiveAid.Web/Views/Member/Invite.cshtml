@@ -1,0 +1,17 @@
+@model InviteViewModel
+@{ ViewData["Title"] = "Invite friends"; ViewData["Crumb"] = "Invite friends"; ViewData["Heading"] = "Invite your friends"; ViewData["Sub"] = "Spread the word - send an invitation by e-mail."; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9"><div class="form-card">
+        <form asp-action="Invite" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3"><label asp-for="Emails" class="form-label"></label>
+                <textarea asp-for="Emails" rows="3" class="form-control" placeholder="friend1@example.com, friend2@example.com"></textarea>
+                <div class="form-text">Separate addresses with commas, spaces or new lines (max 10).</div>
+                <span asp-validation-for="Emails" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Message" class="form-label"></label><textarea asp-for="Message" rows="3" class="form-control"></textarea><span asp-validation-for="Message" class="text-danger"></span></div>
+            <button class="btn btn-brand" type="submit"><i class="bi bi-send me-1"></i>Send invitations</button>
+        </form>
+    </div></div>
+</div></div></section>

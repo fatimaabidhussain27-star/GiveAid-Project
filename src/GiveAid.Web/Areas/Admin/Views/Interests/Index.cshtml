@@ -1,0 +1,14 @@
+@model PagedResult<ProgrammeInterest>
+@{ ViewData["Title"] = "Programme interests"; }
+<div class="panel"><div class="panel-head">
+    <form method="get" class="d-flex gap-2"><select name="programmeId" class="form-select form-select-sm" style="width:260px" asp-items="(SelectList)ViewBag.Programmes"><option value="">All programmes</option></select><button class="btn btn-sm btn-brand" type="submit">Filter</button></form>
+    <span class="text-muted small">@Model.TotalCount responses</span></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>Member</th><th>Contact</th><th>Programme</th><th>Message</th><th>Date</th></tr></thead><tbody>
+@foreach (var i in Model.Items)
+{
+    <tr><td><a asp-controller="Members" asp-action="Details" asp-route-id="@i.UserId">@i.User?.FullName</a></td><td class="small">@i.User?.Email<br />@i.User?.PhoneNumber</td><td>@i.Programme?.Title</td><td class="small text-muted">@i.Message</td><td class="small text-nowrap">@i.CreatedOn.ToString("dd MMM yyyy")</td></tr>
+}
+@if (!Model.Items.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">No interest responses yet.</td></tr> }
+</tbody></table></div>
+<div class="panel-body"><partial name="_Pager" model="new PagerViewModel { Page = Model.Page, TotalPages = Model.TotalPages }" /></div></div>

@@ -1,0 +1,45 @@
+@model List<HelpCentreItem>
+@inject ISiteSettingsService Settings
+@{
+    ViewData["Title"] = "Help Centre"; ViewData["Crumb"] = "Help Centre"; ViewData["Heading"] = "How can we help you?"; ViewData["Sub"] = "Answers to the most common questions about donating and using Give-AID.";
+    var q = ViewBag.Q as string;
+    var groups = Model.GroupBy(h => string.IsNullOrWhiteSpace(h.Category) ? "General" : h.Category).ToList();
+    int n = 0;
+}
+<partial name="_PageHeader" />
+<section class="section"><div class="container"><div class="row g-5">
+    <div class="col-lg-8">
+        <form method="get" class="input-group input-group-lg mb-4 shadow-sm">
+            <input type="text" name="q" value="@q" class="form-control" placeholder="Search help..." />
+            <button class="btn btn-brand" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+        @foreach (var g in groups)
+        {
+            <h5 class="fw-bold text-brand mt-4 mb-3">@g.Key</h5>
+            <div class="accordion">
+                @foreach (var h in g)
+                {
+                    n++;
+                    <div class="accordion-item">
+                        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq@(n)">@h.Question</button></h2>
+                        <div id="faq@(n)" class="accordion-collapse collapse"><div class="accordion-body text-muted">@h.Answer</div></div>
+                    </div>
+                }
+            </div>
+        }
+        @if (!Model.Any()) { <p class="text-muted">No results found. Try another search or raise a query.</p> }
+    </div>
+    <div class="col-lg-4">
+        <div class="card-soft p-4 mb-4 text-center">
+            <i class="bi bi-chat-dots display-4 text-brand"></i>
+            <h5 class="fw-bold mt-2">Still need help?</h5>
+            <p class="text-muted">Send us your question and our team will reply by e-mail.</p>
+            @if (User.Identity?.IsAuthenticated == true) { <a class="btn btn-brand" asp-controller="Member" asp-action="RaiseQuery">Raise a query</a> }
+            else { <a class="btn btn-brand" asp-controller="Contact" asp-action="Index">Contact us</a> }
+        </div>
+        <div class="summary-box"><h6 class="fw-bold">Contact</h6>
+            <div class="small mb-1"><i class="bi bi-telephone text-brand me-2"></i>@await Settings.GetAsync("Phone")</div>
+            <div class="small mb-1"><i class="bi bi-envelope text-brand me-2"></i>@await Settings.GetAsync("Email")</div>
+            <div class="small"><i class="bi bi-clock text-brand me-2"></i>@await Settings.GetAsync("WorkingHours")</div></div>
+    </div>
+</div></div></section>

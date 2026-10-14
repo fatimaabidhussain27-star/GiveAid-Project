@@ -1,0 +1,31 @@
+@model Donation
+@{ ViewData["Title"] = "Donation receipt"; }
+<section class="section" style="background:var(--brand-soft)">
+    <div class="container">
+        <div class="receipt">
+            <div class="receipt-head">
+                <div class="tick"><i class="bi bi-check-lg"></i></div>
+                <h2 class="fw-bold">Thank you, @Model.User?.FullName!</h2>
+                <p class="mb-0 opacity-75">Your donation was successful.</p>
+            </div>
+            <div class="p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="text-muted small text-uppercase fw-semibold">Amount donated</div>
+                    <div class="display-5 fw-bold text-brand">Rs. @Model.Amount.ToString("N2")</div>
+                </div>
+                <div class="row-line"><span class="text-muted">Transaction reference</span><strong>@Model.TransactionRef</strong></div>
+                <div class="row-line"><span class="text-muted">Date</span><strong>@Model.DonatedOn.ToString("dd MMM yyyy, hh:mm tt")</strong></div>
+                <div class="row-line"><span class="text-muted">Cause</span><strong>@Model.Cause?.Name</strong></div>
+                <div class="row-line"><span class="text-muted">Payment method</span><strong>@Model.CardType - @Model.CardBrand ending @Model.CardLast4</strong></div>
+                <div class="row-line"><span class="text-muted">Name on card</span><strong>@Model.CardHolderName</strong></div>
+                <div class="row-line"><span class="text-muted">Status</span><span class="badge text-bg-success">@Model.Status</span></div>
+                @if (!string.IsNullOrWhiteSpace(Model.Message)) { <div class="row-line"><span class="text-muted">Your message</span><em>@Model.Message</em></div> }
+                <div class="d-flex flex-wrap gap-2 justify-content-center mt-4 no-print">
+                    <button class="btn btn-brand" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print receipt</button>
+                    <a class="btn btn-outline-brand" asp-controller="Member" asp-action="Donations">My donations</a>
+                    <a class="btn btn-accent" asp-controller="Member" asp-action="Invite"><i class="bi bi-envelope-heart me-1"></i>Invite friends</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

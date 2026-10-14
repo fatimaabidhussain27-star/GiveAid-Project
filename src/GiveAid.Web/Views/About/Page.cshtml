@@ -1,0 +1,17 @@
+@model AboutPage
+@{ ViewData["Title"] = Model.Title; ViewData["Crumb"] = "About us"; ViewData["Heading"] = Model.Title; ViewData["Sub"] = Model.Summary; var all = (List<AboutPage>)ViewBag.All; }
+<partial name="_PageHeader" />
+<section class="section"><div class="container"><div class="row g-5">
+    <div class="col-lg-3">
+        <div class="list-group side-nav shadow-sm p-2 bg-white rounded-4 position-sticky" style="top:100px">
+            @foreach (var p in all)
+            {
+                <a class="list-group-item list-group-item-action @(p.Id == Model.Id ? "active" : "")" asp-action="Page" asp-route-slug="@p.Slug"><i class="bi @p.IconClass me-2"></i>@p.Title</a>
+            }
+        </div>
+    </div>
+    <div class="col-lg-9">
+        <img class="about-banner" src="/images/about/@(Model.Slug).svg" alt="@Model.Title" onerror="this.onerror=null;this.src='/images/about.svg'" />
+        <div class="prose">@Html.Raw(Model.Content)</div>
+        <div class="mt-5"><a class="btn btn-accent" asp-controller="Donate" asp-action="Index"><i class="bi bi-heart-fill me-1"></i>Support our work</a></div></div>
+</div></div></section>

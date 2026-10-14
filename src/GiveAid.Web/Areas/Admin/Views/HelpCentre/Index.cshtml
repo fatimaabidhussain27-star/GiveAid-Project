@@ -1,0 +1,13 @@
+@model List<HelpCentreItem>
+@{ ViewData["Title"] = "Help Centre"; }
+<div class="panel"><div class="panel-head"><strong>@Model.Count questions</strong><a class="btn btn-brand btn-sm" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add question</a></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>#</th><th>Question</th><th>Category</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+@foreach (var h in Model)
+{
+    <tr><td>@h.SortOrder</td><td><strong>@h.Question</strong><div class="small text-muted">@(h.Answer.Length > 110 ? h.Answer.Substring(0, 110) + "..." : h.Answer)</div></td><td>@h.Category</td>
+        <td><span class="badge @(h.IsActive ? "text-bg-success" : "text-bg-secondary")">@(h.IsActive ? "Visible" : "Hidden")</span></td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@h.Id"><i class="bi bi-pencil"></i></a>
+        <form asp-action="Delete" asp-route-id="@h.Id" method="post" class="d-inline" data-confirm="Delete this item?"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>
+}
+</tbody></table></div></div>

@@ -1,0 +1,17 @@
+@model List<AboutPage>
+@{ ViewData["Title"] = "About us"; ViewData["Crumb"] = "About us"; ViewData["Heading"] = "About Give-AID"; ViewData["Sub"] = "A non-governmental organization uniting NGOs and companies to help the needy."; }
+<partial name="_PageHeader" />
+<section class="section"><div class="container">
+    <div class="row g-4">
+        @foreach (var a in Model)
+        {
+            <div class="col-md-6 col-lg-4 reveal">
+                <a class="cause-card text-start" asp-action="Page" asp-route-slug="@a.Slug">
+                    <div class="icon mx-0 mb-3"><i class="bi @a.IconClass"></i></div>
+                    <h5>@a.Title</h5><p>@a.Summary</p>
+                    <span class="text-brand fw-semibold small mt-2 d-inline-block">Read more <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        }
+    </div>
+</div></section>

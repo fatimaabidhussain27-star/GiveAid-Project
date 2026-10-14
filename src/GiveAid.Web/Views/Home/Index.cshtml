@@ -1,0 +1,250 @@
+@model HomeViewModel
+@inject ISiteSettingsService Settings
+@{
+    ViewData["Title"] = "Home";
+    string Img(string? p) => string.IsNullOrEmpty(p) ? "/images/placeholder.svg" : p;
+    // Picture of a cause: /images/causes/<name>.svg (falls back to the default picture for new causes)
+    string CauseImg(string name) => "/images/causes/" + System.Text.RegularExpressions.Regex.Replace(name.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-') + ".jpg";
+    // Admin can replace the illustrations with real photos (Admin > Site settings)
+    var heroPhoto = await Settings.GetAsync("HeroImage");
+    var aboutPhoto = await Settings.GetAsync("AboutImage");
+    var heroStyle = string.IsNullOrEmpty(heroPhoto) ? "" :
+        "background-image: linear-gradient(90deg, rgba(10,31,51,.93), rgba(10,31,51,.55)), url('" + heroPhoto + "'); background-size: cover; background-position: center;";
+}
+
+<!-- HERO with the "choose your donation" widget from the specification -->
+<section class="hero @(string.IsNullOrEmpty(heroPhoto) ? "" : "hero-photo")" style="@heroStyle">
+    <div class="container position-relative" style="z-index:2">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="eyebrow"><i class="bi bi-stars"></i> Helping today for a brighter tomorrow</span>
+                <h1>Your small gift can bring a <span>big smile</span> to someone in need.</h1>
+                <p class="lead fs-5">Give-AID unites NGOs, companies and caring people to raise funds for children, education, health, women, youth, the elderly and persons with disabilities.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-accent btn-lg" asp-controller="Donate" asp-action="Index"><i class="bi bi-heart-fill me-2"></i>Donate now</a>
+                    <a class="btn btn-light-soft btn-lg" asp-controller="About" asp-action="Index">Learn more <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+                <div class="hero-stats">
+                    <div><div class="num" data-count="@((long)Model.TotalRaised)" data-prefix="Rs. ">0</div><small>funds raised</small></div>
+                    <div><div class="num" data-count="@Model.DonorCount">0</div><small>generous donors</small></div>
+                    <div><div class="num" data-count="@Model.NgoCount">0</div><small>partner NGOs</small></div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <form class="donate-widget reveal" method="get" asp-controller="Donate" asp-action="Index">
+                    <h3 class="mb-3">choose your donation</h3>
+                    <label for="wAmount">by amount:</label>
+                    <select id="wAmount" name="amountId" class="form-select">
+                        <option value="">-- any amount --</option>
+                        @foreach (var a in Model.AmountOptions) { <option value="@a.Id">@a.Label</option> }
+                    </select>
+                    <hr />
+                    <label for="wCause">by cause:</label>
+                    <select id="wCause" name="causeId" class="form-select">
+                        <option value="">--any donation cause--</option>
+                        @foreach (var c in Model.Causes) { <option value="@c.Id">@c.Name</option> }
+                    </select>
+                    <hr />
+                    <div class="impact mb-3">
+                        <strong data-count="@Model.DonationCount">0</strong>
+                        <span class="text-uppercase small fw-semibold text-muted">donations made</span>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100 btn-lg"><i class="bi bi-gift me-2"></i>Donate now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Causes (each with its own picture) -->
+<section class="section">
+    <div class="container">
+        <div class="section-title reveal">
+            <span class="eyebrow">Choose a cause</span>
+            <h2>Where would you like to make a difference?</h2>
+            <p>Every donation is recorded against the cause you select, so you always know where your help goes.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var c in Model.Causes)
+            {
+                <div class="col-sm-6 col-lg-4 reveal">
+                    <a class="cause-img-card" asp-controller="Donate" asp-action="Index" asp-route-causeId="@c.Id">
+                        <div class="cic-media">
+                            <img src="@CauseImg(c.Name)" alt="@c.Name" loading="lazy" onerror="this.onerror=null;this.src='/images/causes/default.svg'" />
+                            <span class="cic-icon"><i class="bi @(c.IconClass ?? "bi-heart")"></i></span>
+                        </div>
+                        <div class="cic-body">
+                            <h5>@c.Name</h5>
+                            <p>@c.Description</p>
+                            <span class="cic-link">Donate for @c.Name <i class="bi bi-arrow-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- About + impact numbers -->
+<section class="section bg-brand-soft">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 reveal">
+                <div class="about-photo">
+                    <img src="@(string.IsNullOrEmpty(aboutPhoto) ? "/images/about.svg" : aboutPhoto)" alt="Children and volunteers smiling together" loading="lazy" />
+                </div>
+            </div>
+            <div class="col-lg-6 reveal">
+                <span class="eyebrow-pill">About Give-AID</span>
+                <h2 class="fw-bold mt-3">Making a difference in <span class="text-brand">people's lives</span></h2>
+                <p class="text-muted">Give-AID is a non-governmental organization that brings many NGOs together to help the needy. We have been established with the help of contributions from many major companies and individual donors.</p>
+                <div class="row g-3 my-3">
+                    <div class="col-6"><div class="impact-box"><i class="bi bi-people-fill"></i><div><strong data-count="@Model.DonorCount">0</strong><small>Generous donors</small></div></div></div>
+                    <div class="col-6"><div class="impact-box"><i class="bi bi-cash-coin"></i><div><strong data-count="@((long)Model.TotalRaised)" data-prefix="Rs. ">0</strong><small>Funds raised</small></div></div></div>
+                    <div class="col-6"><div class="impact-box"><i class="bi bi-building-heart"></i><div><strong data-count="@Model.NgoCount">0</strong><small>NGO partners</small></div></div></div>
+                    <div class="col-6"><div class="impact-box"><i class="bi bi-calendar-heart"></i><div><strong data-count="@Model.ProgrammeCount">0</strong><small>Programmes</small></div></div></div>
+                </div>
+                <a class="btn btn-brand" asp-controller="About" asp-action="Page" asp-route-slug="our-mission">Our mission <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="section">
+    <div class="container">
+        <div class="section-title reveal">
+            <span class="eyebrow">Simple &amp; transparent</span>
+            <h2>How your donation works</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 reveal"><div class="step"><div class="no">1</div><h5>Register</h5><p class="text-muted">Create your free member account in a minute.</p></div></div>
+            <div class="col-md-3 reveal"><div class="step"><div class="no">2</div><h5>Choose</h5><p class="text-muted">Pick an amount range and the cause you care about.</p></div></div>
+            <div class="col-md-3 reveal"><div class="step"><div class="no">3</div><h5>Pay securely</h5><p class="text-muted">Use your credit or debit card; details are validated, never stored.</p></div></div>
+            <div class="col-md-3 reveal"><div class="step"><div class="no">4</div><h5>Get your receipt</h5><p class="text-muted">An instant receipt is saved in your account.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Upcoming programmes -->
+<section class="section bg-brand-soft">
+    <div class="container">
+        <div class="section-title reveal">
+            <span class="eyebrow">Upcoming programmes</span>
+            <h2>Be part of the change</h2>
+            <p>Education, health care and special programmes for privileged children - show your interest and join in.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var p in Model.UpcomingProgrammes)
+            {
+                <div class="col-md-6 col-lg-4 reveal">
+                    <div class="card-soft h-100 position-relative">
+                        <div class="position-relative">
+                            <img class="img-cover" src="@Img(p.ImagePath)" alt="@p.Title" loading="lazy" />
+                            <div class="date-chip"><b>@p.StartDate.ToString("dd")</b><small>@p.StartDate.ToString("MMM")</small></div>
+                        </div>
+                        <div class="p-4">
+                            <span class="badge badge-cat mb-2">@p.Category</span>
+                            <h5 class="fw-bold">@p.Title</h5>
+                            <p class="text-muted">@p.Summary</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted"><i class="bi bi-geo-alt-fill text-brand"></i> @p.Location</small>
+                                <a class="btn btn-sm btn-outline-brand" asp-controller="Programmes" asp-action="Details" asp-route-id="@p.Id">Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (!Model.UpcomingProgrammes.Any())
+            {
+                <div class="col-12 text-center text-muted">New programmes will be announced soon.</div>
+            }
+        </div>
+        <div class="text-center mt-4"><a class="btn btn-brand" asp-controller="Programmes" asp-action="Index">View all programmes <i class="bi bi-arrow-right ms-1"></i></a></div>
+    </div>
+</section>
+
+<!-- Get involved -->
+<section class="section">
+    <div class="container">
+        <div class="section-title reveal">
+            <span class="eyebrow">Get involved</span>
+            <h2>Be a part of the change</h2>
+            <p>Your support can help us reach more people and create a lasting impact.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3 reveal"><a class="involve-card" asp-controller="Donate" asp-action="Index"><span class="ic ic-green"><i class="bi bi-heart-fill"></i></span><h5>Donate</h5><p>Support our programmes with your contribution.</p></a></div>
+            <div class="col-sm-6 col-lg-3 reveal"><a class="involve-card" asp-controller="Programmes" asp-action="Index"><span class="ic ic-blue"><i class="bi bi-people-fill"></i></span><h5>Volunteer</h5><p>Share your time, skills and kindness at our events.</p></a></div>
+            <div class="col-sm-6 col-lg-3 reveal"><a class="involve-card" asp-controller="Partners" asp-action="Index"><span class="ic ic-purple"><i class="bi bi-handshake"></i></span><h5>Partner</h5><p>Collaborate with us for greater impact.</p></a></div>
+            <div class="col-sm-6 col-lg-3 reveal"><a class="involve-card" asp-controller="Member" asp-action="Invite"><span class="ic ic-orange"><i class="bi bi-share-fill"></i></span><h5>Spread the word</h5><p>Invite friends and raise awareness in your community.</p></a></div>
+        </div>
+    </div>
+</section>
+
+<!-- Stories -->
+<section class="section bg-brand-soft">
+    <div class="container">
+        <div class="section-title reveal">
+            <span class="eyebrow">Voices of hope</span>
+            <h2>What our community says</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 reveal"><div class="testi-card"><i class="bi bi-quote quote"></i><p>"Giving through Give-AID is simple and I always receive a receipt. It feels good to know my donation reaches the cause I picked."</p><div class="who"><img src="/images/team/u1.svg" alt="Donor" /><div><b>Ayesha K.</b><small>Monthly donor</small></div></div></div></div>
+            <div class="col-md-4 reveal"><div class="testi-card"><i class="bi bi-quote quote"></i><p>"Our school received books and uniforms for 40 children. The team was caring, quick and transparent at every step."</p><div class="who"><img src="/images/team/u2.svg" alt="Teacher" /><div><b>Mr. Hamid R.</b><small>School principal</small></div></div></div></div>
+            <div class="col-md-4 reveal"><div class="testi-card"><i class="bi bi-quote quote"></i><p>"I joined the medical camp as a volunteer and met wonderful people. Seeing smiles on children's faces made my whole year."</p><div class="who"><img src="/images/team/u3.svg" alt="Volunteer" /><div><b>Nida S.</b><small>Volunteer</small></div></div></div></div>
+        </div>
+        <p class="text-center text-muted small mt-3 mb-0">Sample stories shown for demonstration.</p>
+    </div>
+</section>
+
+<!-- Gallery preview -->
+@if (Model.Gallery.Any())
+{
+    <section class="section">
+        <div class="container">
+            <div class="section-title reveal"><span class="eyebrow">Gallery</span><h2>Moments that matter</h2></div>
+            <div class="row g-3">
+                @foreach (var g in Model.Gallery)
+                {
+                    <div class="col-6 col-lg-4 reveal">
+                        <a class="gallery-item" asp-controller="Gallery" asp-action="Index">
+                            <img src="@Img(g.ImagePath)" alt="@g.Title" loading="lazy" />
+                            <span class="cap">@g.Title</span>
+                        </a>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4"><a class="btn btn-outline-brand" asp-controller="Gallery" asp-action="Index">See the full gallery</a></div>
+        </div>
+    </section>
+}
+
+<!-- Partners -->
+@if (Model.Partners.Any())
+{
+    <section class="section-sm border-top">
+        <div class="container">
+            <p class="text-center text-uppercase small fw-bold text-muted mb-4" style="letter-spacing:.15em">Proudly supported by our partners</p>
+            <div class="row g-4 align-items-center justify-content-center partner-strip">
+                @foreach (var p in Model.Partners)
+                {
+                    <div class="col-4 col-md-3 col-lg-2 text-center"><img src="@Img(p.LogoPath)" alt="@p.Name" title="@p.Name" loading="lazy" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Call to action -->
+<section class="section pt-0">
+    <div class="container">
+        <div class="cta text-center reveal">
+            <h2>Ready to make a difference today?</h2>
+            <p class="fs-5 mb-4">Join our community of donors and help us reach more people in need.</p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center position-relative" style="z-index:2">
+                <a class="btn btn-dark btn-lg" asp-controller="Donate" asp-action="Index">Donate now</a>
+                <a class="btn btn-outline-dark btn-lg" asp-controller="Account" asp-action="Register">Become a member</a>
+            </div>
+        </div>
+    </div>
+</section>

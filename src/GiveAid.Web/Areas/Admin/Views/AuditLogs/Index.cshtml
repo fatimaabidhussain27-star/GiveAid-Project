@@ -1,0 +1,31 @@
+@model PagedResult<AuditLog>
+@{ ViewData["Title"] = "Security log"; }
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="kpi k1"><i class="bi bi-box-arrow-in-right"></i><div class="v">@ViewBag.Logins24h</div><small>Successful logins (24 h)</small></div></div>
+    <div class="col-md-4"><div class="kpi k5"><i class="bi bi-exclamation-triangle"></i><div class="v">@ViewBag.Failed24h</div><small>Failed / blocked events (24 h)</small></div></div>
+    <div class="col-md-4"><div class="kpi k8"><i class="bi bi-lock"></i><div class="v">@ViewBag.Lockouts24h</div><small>Account lock-outs (24 h)</small></div></div>
+</div>
+<div class="panel"><div class="panel-head">
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-end">
+        <input name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="User, IP, details" style="width:200px" />
+        <select name="action" class="form-select form-select-sm" style="width:200px" asp-items="(SelectList)ViewBag.Actions"><option value="">All events</option></select>
+        <select name="result" class="form-select form-select-sm" style="width:120px">
+            <option value="">Any result</option><option value="ok" selected="@((string?)ViewBag.Result == "ok")">Success</option><option value="fail" selected="@((string?)ViewBag.Result == "fail")">Failed</option>
+        </select>
+        <input type="date" name="from" value="@ViewBag.From" class="form-control form-control-sm" style="width:145px" title="From" />
+        <input type="date" name="to" value="@ViewBag.To" class="form-control form-control-sm" style="width:145px" title="To" />
+        <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Reset</a>
+    </form>
+    <span class="text-muted small">@Model.TotalCount events</span></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>When</th><th>Event</th><th>User</th><th>IP address</th><th>Details</th><th>Result</th></tr></thead><tbody>
+@foreach (var a in Model.Items)
+{
+    <tr><td class="small text-nowrap">@a.OccurredOn.ToString("dd MMM yyyy HH:mm:ss")</td><td><code>@a.Action</code></td><td class="small">@a.UserName</td>
+        <td class="small text-nowrap" title="@a.UserAgent">@a.IpAddress</td><td class="small text-muted">@a.Details</td>
+        <td><span class="badge @(a.Success ? "text-bg-success" : "text-bg-danger")">@(a.Success ? "OK" : "Failed")</span></td></tr>
+}
+@if (!Model.Items.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">No events recorded yet.</td></tr> }
+</tbody></table></div>
+<div class="panel-body"><partial name="_Pager" model="new PagerViewModel { Page = Model.Page, TotalPages = Model.TotalPages }" /></div></div>

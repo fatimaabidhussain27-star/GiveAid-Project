@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+src/GiveAid.Web/App_Data/
+src/GiveAid.Web/wwwroot/uploads/*
+!src/GiveAid.Web/wwwroot/uploads/.gitkeep

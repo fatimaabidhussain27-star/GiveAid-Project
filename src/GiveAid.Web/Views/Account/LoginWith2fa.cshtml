@@ -1,0 +1,19 @@
+@model TwoFactorLoginViewModel
+@{ ViewData["Title"] = "Two-factor authentication"; }
+<section class="section" style="background:var(--brand-soft)"><div class="container"><div class="row justify-content-center"><div class="col-md-8 col-lg-5">
+    <div class="form-card">
+        <div class="text-center mb-4">
+            <span class="brand-mark mx-auto mb-3" style="width:60px;height:60px;font-size:1.7rem"><i class="bi bi-phone-fill"></i></span>
+            <h3 class="fw-bold mb-1">Two-factor authentication</h3>
+            <p class="text-muted mb-0">Enter the 6-digit code from your authenticator app.</p>
+        </div>
+        <form asp-action="LoginWith2fa" method="post" novalidate>
+            <input type="hidden" asp-for="RememberMe" /><input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control form-control-lg text-center" inputmode="numeric" autocomplete="one-time-code" maxlength="8" autofocus /><span asp-validation-for="Code" class="text-danger"></span></div>
+            <div class="form-check mb-3"><input asp-for="RememberMachine" class="form-check-input" /><label asp-for="RememberMachine" class="form-check-label"></label></div>
+            <button type="submit" class="btn btn-brand w-100 btn-lg">Verify &amp; log in</button>
+        </form>
+        <p class="text-center text-muted mt-4 mb-0">Lost your phone? <a asp-action="LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">Use a recovery code</a></p>
+    </div>
+</div></div></div></section>

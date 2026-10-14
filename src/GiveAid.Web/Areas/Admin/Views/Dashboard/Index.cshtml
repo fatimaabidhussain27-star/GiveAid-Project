@@ -1,0 +1,59 @@
+@using System.Text.Json
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="kpi k1"><i class="bi bi-cash-coin"></i><div class="v">Rs. @Model.TotalRaised.ToString("N0")</div><small>Total raised</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k2"><i class="bi bi-calendar-month"></i><div class="v">Rs. @Model.ThisMonth.ToString("N0")</div><small>This month</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k3"><i class="bi bi-receipt"></i><div class="v">@Model.DonationCount</div><small>Donations</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k4"><i class="bi bi-people"></i><div class="v">@Model.MemberCount</div><small>Registered members</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k5"><i class="bi bi-chat-left-text"></i><div class="v">@Model.OpenQueries</div><small>Open queries</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k7"><i class="bi bi-building-heart"></i><div class="v">@Model.NgoCount</div><small>NGOs</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k8"><i class="bi bi-calendar-event"></i><div class="v">@Model.ProgrammeCount</div><small>Programmes</small></div></div>
+    <div class="col-6 col-xl-3"><div class="kpi k6"><i class="bi bi-calendar-heart"></i><div class="v">@Model.InterestCount</div><small>Programme interests</small></div></div>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-lg-8"><div class="panel h-100"><div class="panel-head"><strong>Donations - last 6 months</strong></div><div class="panel-body"><canvas id="monthChart" height="130"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="panel h-100"><div class="panel-head"><strong>By cause</strong></div><div class="panel-body"><canvas id="causeChart"></canvas></div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7"><div class="panel"><div class="panel-head"><strong>Latest donations</strong><a class="btn btn-sm btn-outline-brand" asp-controller="Donations" asp-action="Index">View all</a></div>
+        <div class="table-responsive"><table class="table table-modern">
+            <thead><tr><th>Member</th><th>Cause</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody>
+            @foreach (var d in Model.RecentDonations)
+            {
+                <tr><td><a asp-controller="Donations" asp-action="Details" asp-route-id="@d.Id">@d.User?.FullName</a></td><td>@d.Cause?.Name</td><td class="fw-semibold">Rs. @d.Amount.ToString("N0")</td><td>@d.DonatedOn.ToString("dd MMM yyyy")</td></tr>
+            }
+            </tbody></table></div></div></div>
+    <div class="col-lg-5"><div class="panel"><div class="panel-head"><strong>Latest queries</strong><a class="btn btn-sm btn-outline-brand" asp-controller="Queries" asp-action="Index">View all</a></div>
+        <div class="list-group list-group-flush">
+            @foreach (var q in Model.RecentQueries)
+            {
+                <a class="list-group-item list-group-item-action" asp-controller="Queries" asp-action="Details" asp-route-id="@q.Id">
+                    <div class="d-flex justify-content-between"><strong>@q.Subject</strong><span class="badge @(q.Status == "Replied" ? "text-bg-success" : "text-bg-warning")">@q.Status</span></div>
+                    <small class="text-muted">@q.Name &middot; @q.CreatedOn.ToString("dd MMM yyyy")</small>
+                </a>
+            }
+            @if (!Model.RecentQueries.Any()) { <div class="list-group-item text-muted">No queries yet.</div> }
+        </div></div></div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        var monthLabels = @Html.Raw(JsonSerializer.Serialize(Model.MonthLabels));
+        var monthTotals = @Html.Raw(JsonSerializer.Serialize(Model.MonthTotals));
+        var causeLabels = @Html.Raw(JsonSerializer.Serialize(Model.CauseLabels));
+        var causeTotals = @Html.Raw(JsonSerializer.Serialize(Model.CauseTotals));
+        new Chart(document.getElementById('monthChart'), {
+            type: 'bar',
+            data: { labels: monthLabels, datasets: [{ label: 'Donations (Rs.)', data: monthTotals, backgroundColor: '#10b981', borderRadius: 8 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+        new Chart(document.getElementById('causeChart'), {
+            type: 'doughnut',
+            data: { labels: causeLabels, datasets: [{ data: causeTotals, backgroundColor: ['#10b981','#10b981','#10b981','#34d399','#3b82f6','#60a5fa','#8b5cf6','#a78bfa','#0f4c81'] }] },
+            options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+        });
+    </script>
+}

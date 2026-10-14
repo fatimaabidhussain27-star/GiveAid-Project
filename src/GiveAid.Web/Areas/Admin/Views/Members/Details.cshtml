@@ -1,0 +1,32 @@
+@model ApplicationUser
+@{ ViewData["Title"] = "Member details"; var donations = (List<Donation>)ViewBag.Donations; var invites = (List<Invitation>)ViewBag.Invitations; }
+<div class="row g-3">
+    <div class="col-lg-4"><div class="panel"><div class="panel-body">
+        <div class="text-center mb-3"><span class="d-inline-grid" style="width:72px;height:72px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:2rem;display:inline-grid;place-items:center"><i class="bi bi-person-fill"></i></span>
+            <h5 class="fw-bold mt-2 mb-0">@Model.FullName</h5><span class="badge @(Model.IsActive ? "text-bg-success" : "text-bg-secondary")">@(Model.IsActive ? "Active" : "Deactivated")</span></div>
+        <dl class="small mb-3">
+            <dt>Email</dt><dd>@Model.Email</dd><dt>Phone</dt><dd>@Model.PhoneNumber</dd><dt>City</dt><dd>@Model.City</dd>
+            <dt>Profession</dt><dd>@Model.Profession</dd><dt>Organization</dt><dd>@Model.Organization</dd>
+            <dt>Date of birth</dt><dd>@(Model.DateOfBirth?.ToString("dd MMM yyyy") ?? "-")</dd><dt>Registered</dt><dd>@Model.RegisteredOn.ToString("dd MMM yyyy")</dd>
+        </dl>
+        <form asp-action="Toggle" asp-route-id="@Model.Id" method="post" data-confirm="@(Model.IsActive ? "Deactivate this member? They will not be able to log in." : "Activate this member?")">
+            <button class="btn @(Model.IsActive ? "btn-outline-danger" : "btn-brand") w-100" type="submit">@(Model.IsActive ? "Deactivate member" : "Activate member")</button></form>
+        <a class="btn btn-outline-brand w-100 mt-2" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil-square me-1"></i>Edit member</a>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-2" data-confirm="Delete this member and ALL their donations, interests and invitations? This cannot be undone."><button class="btn btn-outline-danger w-100" type="submit"><i class="bi bi-trash me-1"></i>Delete member</button></form>
+        <a class="btn btn-outline-secondary w-100 mt-2" asp-action="Index">Back to members</a>
+    </div></div></div>
+    <div class="col-lg-8">
+        <div class="panel mb-3"><div class="panel-head"><strong>Donations (@donations.Count) - Rs. @donations.Sum(d => d.Amount).ToString("N0")</strong></div>
+        <div class="table-responsive"><table class="table table-modern"><thead><tr><th>Reference</th><th>Date</th><th>Cause</th><th>Amount</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+        @foreach (var d in donations) { <tr><td><a asp-controller="Donations" asp-action="Details" asp-route-id="@d.Id">@d.TransactionRef</a></td><td>@d.DonatedOn.ToString("dd MMM yyyy")</td><td>@d.Cause?.Name</td><td>Rs. @d.Amount.ToString("N0")</td><td>@d.Status</td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-brand" asp-controller="Donations" asp-action="Edit" asp-route-id="@d.Id" title="Edit"><i class="bi bi-pencil-square"></i></a>
+            <form asp-controller="Donations" asp-action="Delete" asp-route-id="@d.Id" asp-route-returnUserId="@Model.Id" method="post" class="d-inline" data-confirm="Delete donation @d.TransactionRef?"><button class="btn btn-sm btn-outline-danger" type="submit" title="Delete"><i class="bi bi-trash"></i></button></form></td></tr> }
+        @if (!donations.Any()) { <tr><td colspan="6" class="text-muted text-center py-3">No donations.</td></tr> }
+        </tbody></table></div></div>
+        <div class="panel"><div class="panel-head"><strong>Invitations sent (@invites.Count)</strong></div>
+        <div class="table-responsive"><table class="table table-modern"><thead><tr><th>Friend</th><th>Date</th><th>Delivered</th></tr></thead><tbody>
+        @foreach (var i in invites) { <tr><td>@i.FriendEmail</td><td>@i.SentOn.ToString("dd MMM yyyy")</td><td>@(i.Delivered ? "Yes" : "No")</td></tr> }
+        @if (!invites.Any()) { <tr><td colspan="3" class="text-muted text-center py-3">No invitations.</td></tr> }
+        </tbody></table></div></div>
+    </div>
+</div>

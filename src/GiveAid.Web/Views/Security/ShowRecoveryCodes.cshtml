@@ -1,0 +1,17 @@
+@model string[]
+@{ ViewData["Title"] = "Recovery codes"; ViewData["Crumb"] = "Security"; ViewData["Heading"] = "Save your recovery codes"; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9"><div class="form-card">
+        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Put these codes somewhere safe.</strong> They are shown only once. Each code can be used one time if you lose access to your authenticator app.</div>
+        <div class="row g-2 mb-4">
+            @foreach (var c in Model)
+            {
+                <div class="col-6 col-md-4"><div class="p-3 text-center border rounded-3 bg-light fw-semibold" style="font-family:Consolas,monospace;letter-spacing:.05em">@c</div></div>
+            }
+        </div>
+        <button class="btn btn-outline-brand no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+        <a class="btn btn-brand no-print" asp-action="Index">I have saved them</a>
+    </div></div>
+</div></div></section>

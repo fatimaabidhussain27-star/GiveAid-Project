@@ -1,0 +1,16 @@
+@model ReportTableViewModel
+<div class="panel h-100">
+    <div class="panel-head"><strong>@Model.Title</strong></div>
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead><tr><th>Name</th><th class="text-end">@Model.CountLabel</th>@if (Model.ShowMoney) { <th class="text-end">Amount</th> }</tr></thead>
+            <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    <tr><td>@r.Label</td><td class="text-end">@r.Count</td>@if (Model.ShowMoney) { <td class="text-end fw-semibold">Rs. @r.Total.ToString("N0")</td> }</tr>
+                }
+                @if (!Model.Rows.Any()) { <tr><td colspan="3" class="text-center text-muted py-3">No data.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+</div>

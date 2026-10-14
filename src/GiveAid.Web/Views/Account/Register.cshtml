@@ -1,0 +1,55 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Register"; }
+<section class="section" style="background:var(--brand-soft)">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="auth-side">
+                    <h2 class="fw-bold">Join Give-AID</h2>
+                    <p class="opacity-75">Become a member and start helping the needy today.</p>
+                    <ul class="list-unstyled mt-4">
+                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Donate to the cause you care about</li>
+                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Instant receipts &amp; donation history</li>
+                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Show interest in upcoming programmes</li>
+                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Invite friends to join the cause</li>
+                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Raise queries and get replies</li>
+                    </ul>
+                    <img class="auth-art" src="/images/about.svg" alt="Volunteers and children" loading="lazy" />
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="form-card">
+                    <h3 class="fw-bold mb-1">Create your account</h3>
+                    <p class="text-muted">Already registered? <a asp-action="Login">Log in</a></p>
+                    <form asp-action="Register" method="post" novalidate>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <h6 class="text-brand fw-bold text-uppercase small mt-3">Personal details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+                            <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                            <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+                            <div class="col-md-6"><label asp-for="DateOfBirth" class="form-label"></label><input asp-for="DateOfBirth" type="date" class="form-control" /><span asp-validation-for="DateOfBirth" class="text-danger"></span></div>
+                            <div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /><span asp-validation-for="City" class="text-danger"></span></div>
+                        </div>
+                        <h6 class="text-brand fw-bold text-uppercase small mt-4">Professional details</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label asp-for="Profession" class="form-label"></label><input asp-for="Profession" class="form-control" /><span asp-validation-for="Profession" class="text-danger"></span></div>
+                            <div class="col-md-6"><label asp-for="Organization" class="form-label"></label><input asp-for="Organization" class="form-control" /><span asp-validation-for="Organization" class="text-danger"></span></div>
+                        </div>
+                        <h6 class="text-brand fw-bold text-uppercase small mt-4">Security</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><div class="form-text">Min 10 characters with upper and lower case, a digit and a symbol.</div><span asp-validation-for="Password" class="text-danger"></span></div>
+                            <div class="col-md-6"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+                        </div>
+                        <div class="form-check mt-4">
+                            <input asp-for="AcceptTerms" class="form-check-input" />
+                            <label asp-for="AcceptTerms" class="form-check-label">I agree to the terms and to be contacted about Give-AID activities.</label>
+                            <span asp-validation-for="AcceptTerms" class="text-danger d-block"></span>
+                        </div>
+                        <button type="submit" class="btn btn-brand btn-lg mt-4"><i class="bi bi-person-plus-fill me-2"></i>Create account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

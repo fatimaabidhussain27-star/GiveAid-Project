@@ -1,0 +1,15 @@
+@model List<Ngo>
+@{ ViewData["Title"] = "NGOs"; }
+<div class="panel"><div class="panel-head"><strong>@Model.Count associated NGOs</strong><a class="btn btn-brand btn-sm" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Add NGO</a></div>
+<div class="table-responsive"><table class="table table-modern">
+<thead><tr><th>Logo</th><th>NGO</th><th>Focus</th><th>Contact</th><th>Programmes</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+@foreach (var n in Model)
+{
+    <tr><td><img class="thumb" style="object-fit:contain" src="@(string.IsNullOrEmpty(n.LogoPath) ? "/images/placeholder.svg" : n.LogoPath)" alt="" /></td>
+        <td><strong>@n.Name</strong><div class="small text-muted">@n.City</div></td><td>@n.FocusArea</td>
+        <td class="small">@n.Phone<br />@n.Email</td><td>@n.Programmes.Count</td>
+        <td><span class="badge @(n.IsActive ? "text-bg-success" : "text-bg-secondary")">@(n.IsActive ? "Active" : "Hidden")</span></td>
+        <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-brand" asp-action="Edit" asp-route-id="@n.Id"><i class="bi bi-pencil"></i></a>
+        <form asp-action="Delete" asp-route-id="@n.Id" method="post" class="d-inline" data-confirm="Delete this NGO? Its programmes will be kept."><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form></td></tr>
+}
+</tbody></table></div></div>

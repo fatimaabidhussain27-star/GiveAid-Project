@@ -1,0 +1,31 @@
+@model ContactViewModel
+@inject ISiteSettingsService Settings
+@{
+    ViewData["Title"] = "Contact Us"; ViewData["Crumb"] = "Contact Us"; ViewData["Heading"] = "Contact us"; ViewData["Sub"] = "Questions, suggestions or partnership ideas? We would love to hear from you.";
+    var s = await Settings.GetAllAsync();
+    string S(string k) => s.TryGetValue(k, out var v) ? v : "";
+}
+<partial name="_PageHeader" />
+<section class="section"><div class="container"><div class="row g-5">
+    <div class="col-lg-5">
+        <div class="row g-3">
+            <div class="col-12"><div class="card-soft p-4 d-flex gap-3"><span class="brand-mark flex-shrink-0"><i class="bi bi-geo-alt-fill"></i></span><div><h6 class="fw-bold mb-1">Address</h6><span class="text-muted">@S("Address")</span></div></div></div>
+            <div class="col-12"><div class="card-soft p-4 d-flex gap-3"><span class="brand-mark flex-shrink-0"><i class="bi bi-telephone-fill"></i></span><div><h6 class="fw-bold mb-1">Phone</h6><span class="text-muted">@S("Phone")</span></div></div></div>
+            <div class="col-12"><div class="card-soft p-4 d-flex gap-3"><span class="brand-mark flex-shrink-0"><i class="bi bi-envelope-fill"></i></span><div><h6 class="fw-bold mb-1">Email</h6><span class="text-muted">@S("Email")</span></div></div></div>
+            <div class="col-12"><div class="card-soft p-4 d-flex gap-3"><span class="brand-mark flex-shrink-0"><i class="bi bi-clock-fill"></i></span><div><h6 class="fw-bold mb-1">Working hours</h6><span class="text-muted">@S("WorkingHours")</span></div></div></div>
+        </div>
+    </div>
+    <div class="col-lg-7"><div class="form-card">
+        <h4 class="fw-bold mb-3">Send us a message</h4>
+        <form asp-action="Index" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" type="email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                <div class="col-12"><label asp-for="Subject" class="form-label"></label><input asp-for="Subject" class="form-control" /><span asp-validation-for="Subject" class="text-danger"></span></div>
+                <div class="col-12"><label asp-for="Message" class="form-label"></label><textarea asp-for="Message" rows="5" class="form-control"></textarea><span asp-validation-for="Message" class="text-danger"></span></div>
+            </div>
+            <button class="btn btn-brand btn-lg mt-4" type="submit"><i class="bi bi-send me-2"></i>Send message</button>
+        </form>
+    </div></div>
+</div></div></section>

@@ -1,0 +1,21 @@
+@model List<Partner>
+@{ ViewData["Title"] = "Our Partners"; ViewData["Crumb"] = "Our Partners"; ViewData["Heading"] = "Our Partners"; ViewData["Sub"] = "Give-AID has been established with the help of contributions from many major companies."; }
+<partial name="_PageHeader" />
+<section class="section"><div class="container">
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            <div class="col-6 col-md-4 col-lg-3 reveal">
+                @{ var href = string.IsNullOrWhiteSpace(p.WebsiteUrl) ? "#" : p.WebsiteUrl; }
+                <a class="partner-tile" href="@href" target="_blank" rel="noopener noreferrer">
+                    <img src="@(string.IsNullOrEmpty(p.LogoPath) ? "/images/placeholder.svg" : p.LogoPath)" alt="@p.Name" loading="lazy" />
+                    <h6 class="fw-bold mb-1">@p.Name</h6>
+                    <small class="text-muted">@p.Description</small>
+                </a>
+            </div>
+        }
+    </div>
+    @if (!Model.Any()) { <p class="text-center text-muted">Partners will be listed here soon.</p> }
+    <div class="cta text-center mt-5 reveal"><h3 class="fw-bold">Want to partner with us?</h3><p>Companies of every size can help. Get in touch and let us build impact together.</p>
+        <a class="btn btn-dark position-relative" style="z-index:2" asp-controller="Contact" asp-action="Index">Contact us</a></div>
+</div></section>

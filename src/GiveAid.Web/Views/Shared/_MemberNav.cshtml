@@ -1,0 +1,11 @@
+@{ var act = ViewContext.RouteData.Values["action"]?.ToString() ?? ""; string A(string a) => string.Equals(act, a, StringComparison.OrdinalIgnoreCase) ? "active" : ""; }
+<div class="list-group side-nav shadow-sm p-2 bg-white rounded-4">
+    <a class="list-group-item list-group-item-action @A("Index")" asp-controller="Member" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+    <a class="list-group-item list-group-item-action @A("Donations")" asp-controller="Member" asp-action="Donations"><i class="bi bi-receipt me-2"></i>My Donations</a>
+    <a class="list-group-item list-group-item-action @A("Interests")" asp-controller="Member" asp-action="Interests"><i class="bi bi-calendar-heart me-2"></i>My Interests</a>
+    <a class="list-group-item list-group-item-action @(A("Queries") + A("RaiseQuery"))" asp-controller="Member" asp-action="Queries"><i class="bi bi-chat-dots me-2"></i>My Queries</a>
+    <a class="list-group-item list-group-item-action @A("Invite")" asp-controller="Member" asp-action="Invite"><i class="bi bi-envelope-heart me-2"></i>Invite Friends</a>
+    <a class="list-group-item list-group-item-action @A("Profile")" asp-controller="Member" asp-action="Profile"><i class="bi bi-person-gear me-2"></i>Edit Profile</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Security" asp-action="Index"><i class="bi bi-shield-lock me-2"></i>Security &amp; 2FA</a>
+    <a class="list-group-item list-group-item-action @A("ChangePassword")" asp-controller="Member" asp-action="ChangePassword"><i class="bi bi-key me-2"></i>Change Password</a>
+</div>

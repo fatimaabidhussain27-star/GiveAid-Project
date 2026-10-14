@@ -1,0 +1,41 @@
+@model Programme
+@{
+    ViewData["Title"] = Model.Title; ViewData["Crumb"] = "Programmes"; ViewData["Heading"] = Model.Title; ViewData["Sub"] = Model.Summary;
+    bool already = ViewBag.AlreadyInterested == true;
+    int count = ViewBag.InterestCount ?? 0;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<partial name="_PageHeader" />
+<section class="section"><div class="container"><div class="row g-5">
+    <div class="col-lg-8">
+        <img class="img-fluid rounded-4 shadow mb-4 w-100" style="max-height:420px;object-fit:cover" src="@(string.IsNullOrEmpty(Model.ImagePath) ? "/images/placeholder.svg" : Model.ImagePath)" alt="@Model.Title" />
+        <span class="badge badge-cat mb-3">@Model.Category</span>
+        <div class="prose">@foreach (var para in Model.Description.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <p>@para</p> }</div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-soft p-4 mb-4">
+            <h5 class="fw-bold mb-3">Event details</h5>
+            <div class="mb-2"><i class="bi bi-calendar-event text-brand me-2"></i>@Model.StartDate.ToString("dd MMM yyyy")@(Model.EndDate != null && Model.EndDate != Model.StartDate ? " - " + Model.EndDate.Value.ToString("dd MMM yyyy") : "")</div>
+            <div class="mb-2"><i class="bi bi-geo-alt text-brand me-2"></i>@Model.Location</div>
+            @if (Model.Ngo != null) { <div class="mb-2"><i class="bi bi-building-heart text-brand me-2"></i>@Model.Ngo.Name</div> }
+            <div><i class="bi bi-people text-brand me-2"></i>@count member(s) interested</div>
+        </div>
+        <div class="card-soft p-4">
+            <h5 class="fw-bold">Want to take part?</h5>
+            @if (already) { <div class="alert alert-success mb-0"><i class="bi bi-check-circle me-1"></i>You have shown interest in this programme.</div> }
+            else if (!signedIn)
+            {
+                <p class="text-muted">Log in to tell the team you are interested.</p>
+                <a class="btn btn-brand w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path)">Login to continue</a>
+            }
+            else
+            {
+                <form asp-action="Interest" method="post">
+                    <input type="hidden" name="ProgrammeId" value="@Model.Id" />
+                    <textarea name="Message" class="form-control mb-3" rows="3" maxlength="500" placeholder="Optional message to the team"></textarea>
+                    <button class="btn btn-accent w-100" type="submit"><i class="bi bi-hand-thumbs-up me-1"></i>I'm interested</button>
+                </form>
+            }
+        </div>
+    </div>
+</div></div></section>

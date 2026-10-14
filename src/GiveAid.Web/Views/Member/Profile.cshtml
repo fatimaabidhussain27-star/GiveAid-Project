@@ -1,0 +1,21 @@
+@model ProfileViewModel
+@{ ViewData["Title"] = "Edit profile"; ViewData["Crumb"] = "Edit profile"; ViewData["Heading"] = "Edit profile"; }
+<partial name="_PageHeader" />
+<section class="section-sm"><div class="container"><div class="row g-4">
+    <div class="col-lg-3"><partial name="_MemberNav" /></div>
+    <div class="col-lg-9"><div class="form-card">
+        <form asp-action="Profile" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" readonly /></div>
+                <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="DateOfBirth" class="form-label"></label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="City" class="form-label"></label><input asp-for="City" class="form-control" /><span asp-validation-for="City" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Profession" class="form-label"></label><input asp-for="Profession" class="form-control" /><span asp-validation-for="Profession" class="text-danger"></span></div>
+                <div class="col-12"><label asp-for="Organization" class="form-label"></label><input asp-for="Organization" class="form-control" /></div>
+            </div>
+            <button class="btn btn-brand mt-4" type="submit"><i class="bi bi-save me-1"></i>Save changes</button>
+        </form>
+    </div></div>
+</div></div></section>
